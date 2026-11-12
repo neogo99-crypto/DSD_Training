@@ -1,0 +1,2897 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logistics & Fleet Executive Dashboard — ระบบวิเคราะห์รายได้ ค่าใช้จ่าย และต้นทุนการขนส่ง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --navy-900: #0b132b;
+      --navy-800: #1e293b;
+      --brand: #0284c7;
+      --brand-dark: #0369a1;
+      --brand-light: #e0f2fe;
+      --accent: #f59e0b;
+      --accent-light: #fef3c7;
+      --emerald: #10b981;
+      --emerald-light: #d1fae5;
+      --emerald-dark: #047857;
+      --rose: #ef4444;
+      --rose-light: #fee2e2;
+      --rose-dark: #b91c1c;
+      --indigo: #6366f1;
+      --radius-sm: 8px;
+      --radius: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 12px 28px -6px rgba(15, 23, 42, 0.14);
+      --font-heading: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Sarabun', 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: var(--font-heading);
+      margin: 0;
+    }
+
+    /* Top Hero Header */
+    .app-header {
+      background: linear-gradient(135deg, #0b132b 0%, #1e3a8a 55%, #0369a1 100%);
+      color: #ffffff;
+      padding: 20px 24px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .app-header::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(2, 132, 199, 0) 70%);
+      pointer-events: none;
+    }
+
+    .header-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent) 0%, #ea580c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      background: linear-gradient(90deg, #ffffff 0%, #bae6fd 65%, #fde68a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .brand-subtitle {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: var(--font-heading);
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+    }
+
+    .status-dot.live {
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3);
+    }
+
+    .status-dot.sample {
+      background: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn {
+      font-family: var(--font-heading);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+      border-color: var(--muted);
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Notice Banner when in Fallback/Sample mode or Info */
+    .datasource-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brand);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+      font-size: 13.5px;
+    }
+
+    .datasource-banner.sample-mode {
+      border-left-color: var(--accent);
+      background: #fffbeb;
+    }
+
+    .code-badge {
+      font-family: monospace;
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.07);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+
+    /* Filter Bar */
+    .filter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .filter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+    }
+
+    .filter-label {
+      font-family: var(--font-heading);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .date-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 8px 10px;
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      color: var(--ink);
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+      background: var(--surface);
+    }
+
+    /* Custom Multi-Select Dropdown */
+    .ms-wrapper {
+      position: relative;
+      user-select: none;
+    }
+
+    .ms-trigger {
+      width: 100%;
+      padding: 8px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.15s;
+      text-align: left;
+    }
+
+    .ms-trigger:hover, .ms-wrapper.open .ms-trigger {
+      border-color: var(--brand);
+      background: var(--surface);
+    }
+
+    .ms-wrapper.open .ms-trigger {
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .ms-trigger-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .ms-count-badge {
+      background: var(--brand);
+      color: #ffffff;
+      font-family: var(--font-heading);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .ms-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      min-width: 230px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      max-height: 300px;
+    }
+
+    .ms-wrapper.open .ms-dropdown {
+      display: flex;
+    }
+
+    .ms-search-box {
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ms-search-input {
+      width: 100%;
+      padding: 6px 10px;
+      font-size: 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: var(--font-body);
+    }
+
+    .ms-actions {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .ms-action-link {
+      background: none;
+      border: none;
+      color: var(--brand);
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+      font-family: var(--font-heading);
+      font-size: 12px;
+    }
+
+    .ms-action-link:hover {
+      text-decoration: underline;
+    }
+
+    .ms-list {
+      overflow-y: auto;
+      padding: 6px 0;
+      margin: 0;
+      list-style: none;
+      flex: 1;
+    }
+
+    .ms-item {
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    .ms-item:hover {
+      background: var(--brand-light);
+    }
+
+    .ms-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--brand);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Active filter chips */
+    .active-filters-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      background: var(--brand-light);
+      color: var(--brand-dark);
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--brand);
+    }
+
+    .kpi-card.kpi-cost::before { background: var(--rose); }
+    .kpi-card.kpi-unit::before { background: var(--accent); }
+    .kpi-card.kpi-profit::before { background: var(--emerald); }
+    .kpi-card.kpi-trips::before { background: var(--indigo); }
+
+    .kpi-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kpi-label {
+      font-family: var(--font-heading);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .kpi-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-value {
+      font-family: var(--font-heading);
+      font-size: 25px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 10px 0 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-trend {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-family: var(--font-heading);
+    }
+
+    .badge-trend.up {
+      background: var(--emerald-light);
+      color: var(--emerald-dark);
+    }
+
+    .badge-trend.down {
+      background: var(--rose-light);
+      color: var(--rose-dark);
+    }
+
+    .badge-trend.neutral {
+      background: var(--brand-light);
+      color: var(--brand-dark);
+    }
+
+    /* Executive SWOT & Strategic Insights Section */
+    .insights-section {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .swot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .swot-card {
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .swot-card.strength {
+      border-left: 4px solid var(--emerald);
+      background: linear-gradient(90deg, rgba(209, 250, 229, 0.35) 0%, #ffffff 100%);
+    }
+
+    .swot-card.weakness {
+      border-left: 4px solid var(--rose);
+      background: linear-gradient(90deg, rgba(254, 226, 226, 0.35) 0%, #ffffff 100%);
+    }
+
+    .swot-card.opportunity {
+      border-left: 4px solid var(--brand);
+      background: linear-gradient(90deg, rgba(224, 242, 254, 0.4) 0%, #ffffff 100%);
+    }
+
+    .swot-card.risk {
+      border-left: 4px solid var(--accent);
+      background: linear-gradient(90deg, rgba(254, 243, 199, 0.45) 0%, #ffffff 100%);
+    }
+
+    .swot-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-heading);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .swot-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Segmented Time Controls */
+    .segmented-group {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+    }
+
+    .seg-btn {
+      font-family: var(--font-heading);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--brand);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Charts Layout */
+    .charts-grid-primary {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 18px;
+    }
+
+    .charts-grid-secondary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 1024px) {
+      .charts-grid-primary {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .charts-grid-secondary {
+        grid-template-columns: 1fr;
+      }
+      .app-header {
+        padding: 16px;
+      }
+      .main-container {
+        padding: 14px 12px 36px;
+      }
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 320px;
+      width: 100%;
+    }
+
+    .chart-box-sm {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+
+    /* Tables */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      max-height: 420px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      color: var(--ink-secondary);
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 12.5px;
+      padding: 11px 14px;
+      border-bottom: 2px solid var(--border-strong);
+      white-space: nowrap;
+      z-index: 2;
+      cursor: pointer;
+    }
+
+    thead th:hover {
+      background: #e2e8f0;
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f1f5f9;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: var(--font-heading);
+    }
+
+    .status-tag.good {
+      background: var(--emerald-light);
+      color: var(--emerald-dark);
+    }
+
+    .status-tag.warn {
+      background: var(--accent-light);
+      color: #92400e;
+    }
+
+    .status-tag.bad {
+      background: var(--rose-light);
+      color: var(--rose-dark);
+    }
+
+    /* Modal for /gviz/tq Settings & Column Inspector */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Executive Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="3" width="15" height="13" rx="2"></rect>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">FLEET &amp; LOGISTICS INTELLIGENCE</h1>
+          <div class="brand-subtitle">
+            <span>แดชบอร์ดบริหารรายได้ ค่าใช้จ่าย และต้นทุนต่อเที่ยว (ตารางหลัก: <strong>fact_delivery</strong>)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="status-pill" id="connectionStatusPill">
+          <span class="status-dot" id="connectionStatusDot"></span>
+          <span id="connectionStatusText">กำลังดึงข้อมูล Google Sheet</span>
+        </div>
+        <button type="button" class="btn btn-glass" id="btnReloadGviz" title="ดึงข้อมูลล่าสุดจาก Google Sheet">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          ซิงค์ข้อมูล (Google Sheet)
+        </button>
+        <button type="button" class="btn btn-glass" id="btnOpenConfig" style="display: none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          ตั้งค่า /gviz/tq &amp; โครงสร้างตาราง
+        </button>
+        <a href="https://docs.google.com/spreadsheets/d/1ttijPQV9uk7wd5h9at7YmLkjtfSi0NsU_6ioA7E1dus/edit?usp=sharing" target="_blank" rel="noopener" class="btn btn-glass">
+          เปิด Google Sheet ต้นฉบับ
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Data Source Status Banner -->
+    <div class="datasource-banner" id="datasourceBanner" style="display: none;">
+      <div>
+        <strong id="bannerTitle">แหล่งข้อมูล Google Visualization API (/gviz/tq):</strong>
+        <span id="bannerDesc">กำลังเชื่อมต่อ Spreadsheet ID <span class="code-badge">1ttijPQV9uk7wd5h9at7YmLkjtfSi0NsU_6ioA7E1dus</span> ตารางหลัก <span class="code-badge">fact_delivery</span> และตารางส่วนขยาย...</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span id="recordCountBadge" class="filter-chip">0 รายการ</span>
+      </div>
+    </div>
+
+    <!-- Multi-dimensional Filter Section -->
+    <section class="filter-card" aria-label="ตัวกรองข้อมูลหลายมิติ">
+      <div class="filter-header">
+        <div class="filter-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+          </svg>
+          <span>ตัวกรองวิเคราะห์หลายมิติ (Multi-Select Filters)</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="btn btn-secondary" id="btnResetFilters" style="padding:5px 12px; font-size:12.5px;">
+            ล้างตัวกรองทั้งหมด (Reset All)
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-grid">
+        <!-- Date Range -->
+        <div class="filter-group">
+          <label class="filter-label" for="filterDateStart">
+            <span>ช่วงวันที่ขนส่ง (Date Range)</span>
+          </label>
+          <div class="date-inputs">
+            <input type="date" id="filterDateStart" class="input-control" title="วันที่เริ่มต้น">
+            <input type="date" id="filterDateEnd" class="input-control" title="วันที่สิ้นสุด">
+          </div>
+        </div>
+
+        <!-- Region Multi-Select -->
+        <div class="filter-group">
+          <label class="filter-label">
+            <span>ภาค / ภูมิภาค (Region)</span>
+          </label>
+          <div class="ms-wrapper" id="msRegion">
+            <button type="button" class="ms-trigger">
+              <span class="ms-trigger-text">เลือกทั้งหมด</span>
+              <span class="ms-count-badge" data-role="badge">ทั้งหมด</span>
+            </button>
+            <div class="ms-dropdown">
+              <div class="ms-search-box">
+                <input type="text" class="ms-search-input" placeholder="ค้นหาภาค...">
+              </div>
+              <div class="ms-actions">
+                <button type="button" class="ms-action-link" data-action="all">เลือกทั้งหมด</button>
+                <button type="button" class="ms-action-link" data-action="clear">ล้างที่เลือก</button>
+              </div>
+              <ul class="ms-list" data-role="list"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Branch Multi-Select -->
+        <div class="filter-group">
+          <label class="filter-label">
+            <span>สาขา (Branch)</span>
+          </label>
+          <div class="ms-wrapper" id="msBranch">
+            <button type="button" class="ms-trigger">
+              <span class="ms-trigger-text">เลือกทั้งหมด</span>
+              <span class="ms-count-badge" data-role="badge">ทั้งหมด</span>
+            </button>
+            <div class="ms-dropdown">
+              <div class="ms-search-box">
+                <input type="text" class="ms-search-input" placeholder="ค้นหาสาขา...">
+              </div>
+              <div class="ms-actions">
+                <button type="button" class="ms-action-link" data-action="all">เลือกทั้งหมด</button>
+                <button type="button" class="ms-action-link" data-action="clear">ล้างที่เลือก</button>
+              </div>
+              <ul class="ms-list" data-role="list"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vehicle Type Multi-Select -->
+        <div class="filter-group">
+          <label class="filter-label">
+            <span>ชนิดรถขนส่ง (Vehicle Type)</span>
+          </label>
+          <div class="ms-wrapper" id="msVehicle">
+            <button type="button" class="ms-trigger">
+              <span class="ms-trigger-text">เลือกทั้งหมด</span>
+              <span class="ms-count-badge" data-role="badge">ทั้งหมด</span>
+            </button>
+            <div class="ms-dropdown">
+              <div class="ms-search-box">
+                <input type="text" class="ms-search-input" placeholder="ค้นหาชนิดรถ...">
+              </div>
+              <div class="ms-actions">
+                <button type="button" class="ms-action-link" data-action="all">เลือกทั้งหมด</button>
+                <button type="button" class="ms-action-link" data-action="clear">ล้างที่เลือก</button>
+              </div>
+              <ul class="ms-list" data-role="list"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="active-filters-bar" id="activeFiltersSummary">
+        <span>เงื่อนไขที่เลือก: แสดงทุกมิติข้อมูล</span>
+      </div>
+    </section>
+
+    <!-- KPI Cards Row -->
+    <section class="kpi-grid" aria-label="ตัวชี้วัดหลัก (KPIs)">
+      <!-- Total Revenue -->
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-label">รายได้รวม (Total Revenue)</div>
+            <div class="kpi-value" id="kpiRevenue">฿0</div>
+          </div>
+          <div class="kpi-icon" style="background: var(--brand-light); color: var(--brand);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-sub">
+          <span id="kpiRevPerTrip">เฉลี่ย ฿0 / เที่ยว</span>
+          <span class="badge-trend neutral" id="kpiRevPerKm">฿0 / กม.</span>
+        </div>
+      </article>
+
+      <!-- Total Expenses / Cost -->
+      <article class="kpi-card kpi-cost">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-label">ค่าใช้จ่าย/ต้นทุนรวม (Total Cost)</div>
+            <div class="kpi-value" id="kpiCost">฿0</div>
+          </div>
+          <div class="kpi-icon" style="background: var(--rose-light); color: var(--rose);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+              <polyline points="17 18 23 18 23 12"></polyline>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-sub">
+          <span id="kpiCostRatio">สัดส่วนต้นทุน 0% ของรายได้</span>
+          <span class="badge-trend down" id="kpiTopCostDriver">น้ำมัน 0%</span>
+        </div>
+      </article>
+
+      <!-- Cost Per Trip -->
+      <article class="kpi-card kpi-unit">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-label">ต้นทุนต่อเที่ยว (Cost per Trip)</div>
+            <div class="kpi-value" id="kpiCostPerTrip">฿0</div>
+          </div>
+          <div class="kpi-icon" style="background: var(--accent-light); color: #d97706;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-sub">
+          <span id="kpiCostPerKm">ต้นทุน ฿0 / กม.</span>
+          <span class="badge-trend neutral" id="kpiAvgDistance">ระยะทางเฉลี่ย 0 กม.</span>
+        </div>
+      </article>
+
+      <!-- Net Profit & Margin -->
+      <article class="kpi-card kpi-profit">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-label">กำไรสุทธิจากการขนส่ง (Net Profit)</div>
+            <div class="kpi-value" id="kpiProfit">฿0</div>
+          </div>
+          <div class="kpi-icon" style="background: var(--emerald-light); color: var(--emerald);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+              <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-sub">
+          <span id="kpiProfitPerTrip">กำไร ฿0 / เที่ยว</span>
+          <span class="badge-trend up" id="kpiMarginBadge">Margin 0.0%</span>
+        </div>
+      </article>
+
+      <!-- Total Trips & Profitable Ratio -->
+      <article class="kpi-card kpi-trips">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-label">จำนวนเที่ยววิ่ง (Total Trips)</div>
+            <div class="kpi-value" id="kpiTrips">0 เที่ยว</div>
+          </div>
+          <div class="kpi-icon" style="background: #e0e7ff; color: var(--indigo);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-sub">
+          <span id="kpiProfitableTrips">เที่ยวที่มีกำไร 0%</span>
+          <span class="badge-trend down" id="kpiLossTripsBadge">ขาดทุน 0 เที่ยว</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Executive Insights: Strengths, Weaknesses, Pros & Cons -->
+    <section class="insights-section" aria-label="บทวิเคราะห์สำหรับผู้บริหาร">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            บทวิเคราะห์ผู้บริหารอัตโนมัติ: จุดเด่น จุดด้อย ข้อดี และข้อควรปรับปรุง (Executive SWOT Insights)
+          </h2>
+          <div class="section-subtitle">ประมวลผลสดจากข้อมูลที่ถูกกรอง เพื่อให้เห็นประสิทธิภาพรายสาขา ชนิดรถ และโครงสร้างต้นทุนทันที</div>
+        </div>
+      </div>
+
+      <div class="swot-grid">
+        <div class="swot-card strength">
+          <div class="swot-head" style="color: var(--emerald-dark);">
+            <span>จุดเด่น &amp; ข้อดี (Strengths / Top Performers)</span>
+          </div>
+          <ul class="swot-list" id="insightStrengths">
+            <li>กำลังคำนวณข้อมูล...</li>
+          </ul>
+        </div>
+
+        <div class="swot-card weakness">
+          <div class="swot-head" style="color: var(--rose-dark);">
+            <span>จุดด้อย &amp; ต้นทุนที่ต้องคุม (Weaknesses / Pain Points)</span>
+          </div>
+          <ul class="swot-list" id="insightWeaknesses">
+            <li>กำลังคำนวณข้อมูล...</li>
+          </ul>
+        </div>
+
+        <div class="swot-card opportunity">
+          <div class="swot-head" style="color: var(--brand-dark);">
+            <span>โอกาสเพิ่มกำไร &amp; ประสิทธิภาพรถ (Efficiency Opportunities)</span>
+          </div>
+          <ul class="swot-list" id="insightOpportunities">
+            <li>กำลังคำนวณข้อมูล...</li>
+          </ul>
+        </div>
+
+        <div class="swot-card risk">
+          <div class="swot-head" style="color: #b45309;">
+            <span>ข้อสังเกต &amp; เที่ยววิ่งที่ควรตรวจสอบ (Risk &amp; Anomaly Alerts)</span>
+          </div>
+          <ul class="swot-list" id="insightRisks">
+            <li>กำลังคำนวณข้อมูล...</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Time-Series Chart + Cost Composition -->
+    <section class="charts-grid-primary">
+      <!-- Time Series Revenue / Expense / Cost per Trip by Month, Week, Day -->
+      <div class="chart-card">
+        <div class="section-header" style="margin-bottom: 4px;">
+          <div>
+            <h3 class="section-title">สรุปรายได้ ค่าใช้จ่าย กำไร และต้นทุนต่อเที่ยว ตามช่วงเวลา</h3>
+            <div class="section-subtitle">สลับมุมมองเพื่อดูแนวโน้ม รายเดือน (Month) • รายสัปดาห์ (Week) • รายวัน (Day)</div>
+          </div>
+          <div class="segmented-group" role="tablist" aria-label="หน่วยเวลา">
+            <button type="button" class="seg-btn active" data-period="month">รายเดือน (Month)</button>
+            <button type="button" class="seg-btn" data-period="week">รายสัปดาห์ (Week)</button>
+            <button type="button" class="seg-btn" data-period="day">รายวัน (Day)</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="chartTimeSeries"></canvas>
+        </div>
+      </div>
+
+      <!-- Expense & Cost Structure Breakdown -->
+      <div class="chart-card">
+        <div class="section-header" style="margin-bottom: 4px;">
+          <div>
+            <h3 class="section-title">โครงสร้างค่าใช้จ่ายและต้นทุนขนส่ง</h3>
+            <div class="section-subtitle">สัดส่วนต้นทุนแยกตามหมวดหมู่และเฉลี่ยต่อเที่ยว</div>
+          </div>
+        </div>
+        <div class="chart-box-sm">
+          <canvas id="chartCostBreakdown"></canvas>
+        </div>
+        <div id="costBreakdownLegend" style="font-size:12.5px; color:var(--ink-secondary); display:grid; grid-template-columns:1fr 1fr; gap:6px;"></div>
+      </div>
+    </section>
+
+    <!-- Period Summary Table (Month / Week / Day Breakdown) -->
+    <section class="table-card">
+      <div class="section-header">
+        <div>
+          <h3 class="section-title" id="periodTableTitle">ตารางสรุปตัวเลขรายเดือน (Monthly Summary)</h3>
+          <div class="section-subtitle">เปรียบเทียบจำนวนเที่ยว รายได้รวม ค่าใช้จ่ายรวม กำไรสุทธิ และต้นทุนเฉลี่ยต่อเที่ยว</div>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ช่วงเวลา (Period)</th>
+              <th class="num">จำนวนเที่ยว</th>
+              <th class="num">ระยะทางรวม (กม.)</th>
+              <th class="num">รายได้รวม (บาท)</th>
+              <th class="num">ค่าใช้จ่ายรวม (บาท)</th>
+              <th class="num">กำไรสุทธิ (บาท)</th>
+              <th class="num">อัตรากำไร (%)</th>
+              <th class="num">ต้นทุน/เที่ยว (บาท)</th>
+              <th class="num">รายได้/เที่ยว (บาท)</th>
+            </tr>
+          </thead>
+          <tbody id="periodTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Multi-Dimensional Comparison Charts: Branch, Vehicle Type, Region -->
+    <section class="charts-grid-secondary">
+      <!-- Branch Performance -->
+      <div class="chart-card">
+        <div>
+          <h3 class="section-title">เปรียบเทียบรายได้ ค่าใช้จ่าย และกำไร รายสาขา (Branch)</h3>
+          <div class="section-subtitle">เรียงตามรายได้รวม เพื่อดูสาขาที่ทำผลงานโดดเด่นและสาขาที่ต้นทุนสูง</div>
+        </div>
+        <div class="chart-box-sm">
+          <canvas id="chartBranch"></canvas>
+        </div>
+      </div>
+
+      <!-- Vehicle Type Cost per Trip & Margin -->
+      <div class="chart-card">
+        <div>
+          <h3 class="section-title">วิเคราะห์ต้นทุนต่อเที่ยว vs รายได้ต่อเที่ยว ตามชนิดรถ (Vehicle Type)</h3>
+          <div class="section-subtitle">ช่วยตัดสินใจเลือกใช้ชนิดรถที่คุ้มค่าต้นทุนต่อเที่ยวมากที่สุด</div>
+        </div>
+        <div class="chart-box-sm">
+          <canvas id="chartVehicle"></canvas>
+        </div>
+      </div>
+
+      <!-- Region Performance -->
+      <div class="chart-card">
+        <div>
+          <h3 class="section-title">สรุปรายได้และอัตรากำไร รายภาค (Regional Analysis)</h3>
+          <div class="section-subtitle">เปรียบเทียบศักยภาพการทำกำไรในแต่ละภูมิภาค</div>
+        </div>
+        <div class="chart-box-sm">
+          <canvas id="chartRegion"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fact Delivery Detail Table -->
+    <section class="table-card">
+      <div class="section-header">
+        <div>
+          <h3 class="section-title">รายการเดินรถละเอียด (ตาราง fact_delivery และข้อมูลส่วนขยาย)</h3>
+          <div class="section-subtitle">คลิกที่หัวตารางเพื่อเรียงลำดับ หรือค้นหารหัสเที่ยววิ่ง สาขา ชนิดรถ เพื่อตรวจสอบรายการผิดปกติ</div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <input type="text" id="tableSearchInput" class="input-control" placeholder="ค้นหารหัสเที่ยว, สาขา, ชนิดรถ, ภาค..." style="width: 260px;">
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="tripId">รหัสเที่ยววิ่ง</th>
+              <th data-sort="date">วันที่</th>
+              <th data-sort="region">ภาค</th>
+              <th data-sort="branch">สาขา</th>
+              <th data-sort="vehicleType">ชนิดรถ</th>
+              <th class="num" data-sort="distanceKm">ระยะทาง (กม.)</th>
+              <th class="num" data-sort="revenue">รายได้ (บาท)</th>
+              <th class="num" data-sort="totalCost">ค่าใช้จ่ายรวม (บาท)</th>
+              <th class="num" data-sort="profit">กำไร/ขาดทุน (บาท)</th>
+              <th class="num" data-sort="marginPct">Margin (%)</th>
+              <th>สถานะความคุ้มค่า</th>
+            </tr>
+          </thead>
+          <tbody id="detailTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Configuration & /gviz/tq Inspector Modal -->
+  <div class="modal-backdrop" id="configModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px;">
+        <h3 id="modalTitle" class="section-title">ตั้งค่าการดึงข้อมูล Google Sheet ด้วย /gviz/tq</h3>
+        <button type="button" class="btn btn-secondary" id="btnCloseConfig" style="padding:4px 10px;">ปิด</button>
+      </div>
+
+      <div style="font-size:13.5px; color:var(--ink-secondary); display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label class="filter-label" for="inputSheetId">Google Spreadsheet ID</label>
+          <input type="text" id="inputSheetId" class="input-control" value="1ttijPQV9uk7wd5h9at7YmLkjtfSi0NsU_6ioA7E1dus">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label class="filter-label" for="inputFactSheet">ชื่อชีตตารางหลัก (Fact Table)</label>
+            <input type="text" id="inputFactSheet" class="input-control" value="fact_delivery">
+          </div>
+          <div>
+            <label class="filter-label" for="inputDimSheets">ชีตส่วนขยาย/ตารางประกอบ (คั่นด้วยจุลภาค)</label>
+            <input type="text" id="inputDimSheets" class="input-control" value="dim_branch,dim_vehicle,dim_region,dim_route,detail_expense,dim_driver">
+          </div>
+        </div>
+
+        <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px;">
+          <div style="font-weight:600; margin-bottom:4px; font-family:var(--font-heading);">Endpoint URL ที่เรียกใช้งานจริง (/gviz/tq):</div>
+          <code id="gvizEndpointPreview" style="word-break:break-all; font-size:12px; color:var(--brand-dark);">
+            https://docs.google.com/spreadsheets/d/1ttijPQV9uk7wd5h9at7YmLkjtfSi0NsU_6ioA7E1dus/gviz/tq?tqx=out:json&amp;sheet=fact_delivery
+          </code>
+        </div>
+
+        <div id="schemaDetectInfo" style="font-size:12.5px; color:var(--muted);">
+          ระบบรองรับการจับคู่คอลัมน์อัตโนมัติ (Auto-Schema Mapping) ทั้งชื่อภาษาไทยและภาษาอังกฤษ และเชื่อมตารางส่วนขยายด้วยรหัสอ้างอิงอัตโนมัติ
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px solid var(--border); padding-top:12px;">
+        <button type="button" class="btn btn-secondary" id="btnUseSampleData">ใช้ข้อมูลตัวอย่างจำลอง (Sample Data)</button>
+        <button type="button" class="btn btn-primary" id="btnApplyGviz">เชื่อมต่อและดึงข้อมูลใหม่ผ่าน /gviz/tq</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONFIGURATION & STATE
+      // =========================================================================
+      const CONFIG = {
+        spreadsheetId: '1ttijPQV9uk7wd5h9at7YmLkjtfSi0NsU_6ioA7E1dus',
+        factSheet: 'fact_delivery',
+        dimSheets: ['dim_branch', 'dim_vehicle', 'dim_region', 'dim_route', 'detail_expense', 'branch', 'vehicle', 'region']
+      };
+
+      const STATE = {
+        rawRecords: [],
+        filteredRecords: [],
+        isLiveData: false,
+        dataSourceLabel: '',
+        periodGranularity: 'month', // 'month' | 'week' | 'day'
+        sortField: 'date',
+        sortAsc: false,
+        searchQuery: '',
+        filters: {
+          dateStart: '',
+          dateEnd: '',
+          regions: new Set(),
+          branches: new Set(),
+          vehicles: new Set()
+        },
+        allDimensions: {
+          regions: [],
+          branches: [],
+          vehicles: []
+        },
+        charts: {}
+      };
+
+      // Formatters
+      const fmtCurrency = new Intl.NumberFormat('th-TH', {
+        style: 'currency',
+        currency: 'THB',
+        maximumFractionDigits: 0
+      });
+      const fmtNumber = new Intl.NumberFormat('th-TH', {
+        maximumFractionDigits: 0
+      });
+      const fmtDecimal = new Intl.NumberFormat('th-TH', {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      });
+
+      // =========================================================================
+      // 2. GOOGLE SHEET /gviz/tq CONNECTOR (FETCH + JSONP FALLBACK + AUTO-JOIN)
+      // =========================================================================
+      function buildGvizUrl(sheetId, sheetName, handlerName) {
+        const base = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/gviz/tq';
+        const params = [];
+        if (handlerName) {
+          params.push('tqx=out:json;responseHandler:' + encodeURIComponent(handlerName));
+        } else {
+          params.push('tqx=out:json');
+        }
+        if (sheetName) {
+          params.push('sheet=' + encodeURIComponent(sheetName));
+        }
+        return base + '?' + params.join('&');
+      }
+
+      function parseGvizJsonText(rawText) {
+        const startIdx = rawText.indexOf('{');
+        const endIdx = rawText.lastIndexOf('}');
+        if (startIdx === -1 || endIdx === -1) {
+          throw new Error('Invalid /gviz/tq response format');
+        }
+        return JSON.parse(rawText.substring(startIdx, endIdx + 1));
+      }
+
+      function fetchGvizSheet(sheetId, sheetName, timeoutMs) {
+        timeoutMs = timeoutMs || 6500;
+        const url = buildGvizUrl(sheetId, sheetName);
+
+        // Try standard fetch first, then fallback to JSONP script injection for CORS resilience
+        return fetch(url)
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+          })
+          .then(function (txt) {
+            return parseGvizJsonText(txt);
+          })
+          .catch(function () {
+            return new Promise(function (resolve, reject) {
+              const cbName = '__gviz_cb_' + Math.random().toString(36).substring(2, 10);
+              const script = document.createElement('script');
+              let timer = setTimeout(function () {
+                cleanup();
+                reject(new Error('Timeout fetching /gviz/tq sheet: ' + sheetName));
+              }, timeoutMs);
+
+              function cleanup() {
+                clearTimeout(timer);
+                delete window[cbName];
+                if (script.parentNode) script.parentNode.removeChild(script);
+              }
+
+              window[cbName] = function (data) {
+                cleanup();
+                if (data && data.status === 'error') {
+                  reject(new Error('gviz status error'));
+                } else {
+                  resolve(data);
+                }
+              };
+
+              script.src = buildGvizUrl(sheetId, sheetName, cbName);
+              script.onerror = function () {
+                cleanup();
+                reject(new Error('Script load error for /gviz/tq'));
+              };
+              document.head.appendChild(script);
+            });
+          });
+      }
+
+      // Convert gviz table structure into array of plain objects
+      function gvizTableToObjects(gvizData) {
+        if (!gvizData || !gvizData.table || !Array.isArray(gvizData.table.cols)) {
+          return [];
+        }
+        const cols = gvizData.table.cols.map(function (col, idx) {
+          return (col.label || col.id || 'col_' + idx).toString().trim();
+        });
+        const rows = gvizData.table.rows || [];
+
+        // Check if first row actually contains headers (happens when gviz doesn't detect header labels)
+        const hasLabels = gvizData.table.cols.some(function (c) { return c.label && c.label.trim() !== ''; });
+        let startRow = 0;
+        if (!hasLabels && rows.length > 0 && rows[0].c) {
+          rows[0].c.forEach(function (cell, idx) {
+            if (cell && cell.v !== null && cell.v !== undefined) {
+              cols[idx] = String(cell.v).trim();
+            }
+          });
+          startRow = 1;
+        }
+
+        const results = [];
+        for (let r = startRow; r < rows.length; r++) {
+          const row = rows[r];
+          if (!row || !Array.isArray(row.c)) continue;
+          const obj = {};
+          let nonEmpty = false;
+          for (let c = 0; c < cols.length; c++) {
+            const cell = row.c[c];
+            let val = cell ? (cell.v !== undefined ? cell.v : null) : null;
+            let formatted = cell && cell.f ? cell.f : null;
+            if (val !== null && val !== '') nonEmpty = true;
+            obj[cols[c]] = val;
+            if (formatted) {
+              obj[cols[c] + '__formatted'] = formatted;
+            }
+          }
+          if (nonEmpty) results.push(obj);
+        }
+        return results;
+      }
+
+      // Normalize date from gviz Date(y,m,d) or ISO or DD/MM/YYYY
+      function parseFlexibleDate(val, formattedVal) {
+        if (!val && !formattedVal) return null;
+        if (typeof val === 'string') {
+          // Check gviz Date(2024, 0, 15)
+          const gvizMatch = val.match(/Date\((\d+),\s*(\d+),\s*(\d+)/);
+          if (gvizMatch) {
+            const y = parseInt(gvizMatch[1], 10);
+            const m = parseInt(gvizMatch[2], 10) + 1;
+            const d = parseInt(gvizMatch[3], 10);
+            return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+          }
+          // Check YYYY-MM-DD
+          const isoMatch = val.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+          if (isoMatch) {
+            let y = parseInt(isoMatch[1], 10);
+            if (y > 2400) y -= 543; // Buddhist Era support
+            return y + '-' + String(isoMatch[2]).padStart(2, '0') + '-' + String(isoMatch[3]).padStart(2, '0');
+          }
+          // Check DD/MM/YYYY or DD-MM-YYYY
+          const dmyMatch = val.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+          if (dmyMatch) {
+            let y = parseInt(dmyMatch[3], 10);
+            if (y > 2400) y -= 543;
+            let p1 = parseInt(dmyMatch[1], 10);
+            let p2 = parseInt(dmyMatch[2], 10);
+            const m = p2 > 12 ? p1 : p2;
+            const d = p2 > 12 ? p2 : p1;
+            return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+          }
+        }
+        if (formattedVal && typeof formattedVal === 'string' && formattedVal !== val) {
+          return parseFlexibleDate(formattedVal, null);
+        }
+        const dt = new Date(val);
+        if (!isNaN(dt.getTime())) {
+          return dt.toISOString().slice(0, 10);
+        }
+        return null;
+      }
+
+      function toNum(v) {
+        if (typeof v === 'number') return isFinite(v) ? v : 0;
+        if (typeof v === 'string') {
+          const cleaned = v.replace(/[^0-9.\-]/g, '');
+          const n = parseFloat(cleaned);
+          return isFinite(n) ? n : 0;
+        }
+        return 0;
+      }
+
+      function findKey(obj, candidates) {
+        const keys = Object.keys(obj);
+        for (let i = 0; i < candidates.length; i++) {
+          const cand = candidates[i].toLowerCase();
+          for (let k = 0; k < keys.length; k++) {
+            if (keys[k].endsWith('__formatted')) continue;
+            if (keys[k].toLowerCase() === cand || keys[k].toLowerCase().indexOf(cand) !== -1) {
+              return keys[k];
+            }
+          }
+        }
+        return null;
+      }
+
+      // Normalize raw rows from fact_delivery + optional joined dimension lookup maps
+      function normalizeFactRows(rawRows, dimLookups) {
+        if (!rawRows || rawRows.length === 0) return [];
+        const sample = rawRows[0];
+
+        const kTrip = findKey(sample, ['delivery_id', 'trip_id', 'id', 'รหัสเที่ยว', 'เลขที่ใบงาน', 'รหัสการขนส่ง', 'doc_no', 'order_id']);
+        const kDate = findKey(sample, ['delivery_date', 'trip_date', 'date', 'วันที่', 'วันเดินทาง', 'วันที่ขนส่ง', 'doc_date']);
+        const kBranch = findKey(sample, ['branch_name', 'branch', 'สาขา', 'ชื่อสาขา', 'depot', 'hub', 'branch_id']);
+        const kRegion = findKey(sample, ['region_name', 'region', 'ภาค', 'ภูมิภาค', 'โซน', 'zone', 'region_id']);
+        const kVehicle = findKey(sample, ['vehicle_type', 'truck_type', 'vehicle', 'ชนิดรถ', 'ประเภทรถ', 'รถขนส่ง', 'vehicle_id']);
+        const kRevenue = findKey(sample, ['revenue', 'income', 'total_revenue', 'freight_charge', 'รายได้', 'ค่าขนส่ง', 'ยอดรายได้', 'amount', 'price']);
+        const kTotalCost = findKey(sample, ['total_cost', 'total_expense', 'cost', 'expense', 'ค่าใช้จ่ายรวม', 'ต้นทุนรวม', 'ค่าใช้จ่าย', 'ต้นทุน']);
+        const kFuel = findKey(sample, ['fuel_cost', 'fuel', 'ค่าน้ำมัน', 'น้ำมัน', 'เชื้อเพลิง']);
+        const kDriver = findKey(sample, ['driver_cost', 'allowance', 'wage', 'ค่าเที่ยว', 'เบี้ยเลี้ยง', 'คนขับ', 'ค่าแรง']);
+        const kToll = findKey(sample, ['toll_cost', 'toll', 'ค่าทางด่วน', 'ค่าผ่านทาง']);
+        const kMaint = findKey(sample, ['maintenance_cost', 'maintenance', 'repair', 'ค่าซ่อม', 'ซ่อมบำรุง', 'ค่าเสื่อม']);
+        const kOtherCost = findKey(sample, ['other_cost', 'other_expense', 'ค่าใช้จ่ายอื่น', 'อื่นๆ']);
+        const kDist = findKey(sample, ['distance_km', 'distance', 'km', 'ระยะทาง', 'กิโลเมตร']);
+
+        // Match user's new key requests
+        const kRoute = findKey(sample, ['route_id', 'route', 'เส้นทาง', 'รหัสเส้นทาง']);
+        const kDriverId = findKey(sample, ['driver_id', 'driver', 'รหัสคนขับ', 'คนขับ']);
+
+        return rawRows.map(function (row, idx) {
+          const rawDateVal = kDate ? row[kDate] : null;
+          const rawDateFmt = kDate ? row[kDate + '__formatted'] : null;
+          const dateStr = parseFlexibleDate(rawDateVal, rawDateFmt) || '2025-01-15';
+
+          let routeVal = kRoute && row[kRoute] ? String(row[kRoute]).trim() : '';
+          let driverIdVal = kDriverId && row[kDriverId] ? String(row[kDriverId]).trim() : '';
+          let vehicleVal = kVehicle && row[kVehicle] ? String(row[kVehicle]).trim() : 'รถบรรทุก 6 ล้อ';
+
+          // 1. Resolve Branch from Driver ID -> dim_driver -> branch
+          let branchVal = '';
+          if (driverIdVal && dimLookups && dimLookups.driverMap && dimLookups.driverMap[driverIdVal]) {
+            branchVal = dimLookups.driverMap[driverIdVal].branch || '';
+          }
+          // Fallback to direct column or branchMap
+          if (!branchVal) {
+            branchVal = kBranch && row[kBranch] ? String(row[kBranch]).trim() : 'สำนักงานใหญ่';
+            if (dimLookups && dimLookups.branchMap && dimLookups.branchMap[branchVal]) {
+              const bInfo = dimLookups.branchMap[branchVal];
+              branchVal = bInfo.name || branchVal;
+            }
+          }
+
+          // 2. Resolve Region from Route -> dim_route -> region
+          let regionVal = '';
+          if (routeVal && dimLookups && dimLookups.routeMap && dimLookups.routeMap[routeVal]) {
+            regionVal = dimLookups.routeMap[routeVal].region || '';
+          }
+          // Fallback to direct column
+          if (!regionVal) {
+            regionVal = kRegion && row[kRegion] ? String(row[kRegion]).trim() : '';
+          }
+
+          // Check branch dimension lookup map
+          let branchInfoFromDim = null;
+          if (dimLookups && dimLookups.branchMap) {
+            branchInfoFromDim = dimLookups.branchMap[branchVal] || dimLookups.branchMap[String(branchVal).trim()];
+          }
+
+          if (dimLookups && dimLookups.vehicleMap) {
+            const vInfo = dimLookups.vehicleMap[vehicleVal] || dimLookups.vehicleMap[String(vehicleVal).trim()];
+            if (vInfo) {
+              vehicleVal = vInfo.name || vehicleVal;
+            }
+          }
+
+          // Smart Region Resolution
+          let resolvedRegion = regionVal;
+          let isFriendly = resolvedRegion && /[\u0e00-\u0e7f]/.test(resolvedRegion); // Contains Thai characters
+
+          // 1. Try resolving original region code via regionMap
+          if (!isFriendly && resolvedRegion && dimLookups && dimLookups.regionMap) {
+            const rInfo = dimLookups.regionMap[resolvedRegion] || dimLookups.regionMap[String(resolvedRegion).trim()];
+            if (rInfo && rInfo.name) {
+              resolvedRegion = rInfo.name;
+              isFriendly = true;
+            }
+          }
+
+          // 2. If not resolved, try getting region code from branch dimension info
+          if (!isFriendly && branchInfoFromDim && branchInfoFromDim.region) {
+            const bReg = branchInfoFromDim.region;
+            if (/[\u0e00-\u0e7f]/.test(bReg)) {
+              resolvedRegion = bReg;
+              isFriendly = true;
+            } else if (dimLookups && dimLookups.regionMap) {
+              const rInfo = dimLookups.regionMap[bReg] || dimLookups.regionMap[String(bReg).trim()];
+              if (rInfo && rInfo.name) {
+                resolvedRegion = rInfo.name;
+                isFriendly = true;
+              }
+            }
+          }
+
+          // 3. If still not a friendly Thai region, infer from the branch name
+          if (!isFriendly || !resolvedRegion) {
+            resolvedRegion = inferRegionFromBranch(branchVal);
+          }
+
+          regionVal = resolvedRegion;
+
+          let fuelCost = kFuel ? toNum(row[kFuel]) : 0;
+          let driverCost = kDriver ? toNum(row[kDriver]) : 0;
+          let tollCost = kToll ? toNum(row[kToll]) : 0;
+          let maintCost = kMaint ? toNum(row[kMaint]) : 0;
+          let otherCost = kOtherCost ? toNum(row[kOtherCost]) : 0;
+
+          let totalCost = kTotalCost ? toNum(row[kTotalCost]) : 0;
+          const sumComponents = fuelCost + driverCost + tollCost + maintCost + otherCost;
+
+          if (totalCost > 0 && sumComponents === 0) {
+            // Estimate sub-breakdown if only total_cost column exists
+            fuelCost = Math.round(totalCost * 0.48);
+            driverCost = Math.round(totalCost * 0.26);
+            maintCost = Math.round(totalCost * 0.14);
+            tollCost = Math.round(totalCost * 0.08);
+            otherCost = Math.max(0, totalCost - (fuelCost + driverCost + maintCost + tollCost));
+          } else if (totalCost === 0 && sumComponents > 0) {
+            totalCost = sumComponents;
+          }
+
+          let revenue = kRevenue ? toNum(row[kRevenue]) : 0;
+          if (revenue === 0 && totalCost > 0) {
+            revenue = Math.round(totalCost * 1.25);
+          }
+
+          const distanceKm = kDist ? Math.max(10, toNum(row[kDist])) : Math.max(50, Math.round(totalCost / 14));
+          const profit = revenue - totalCost;
+          const marginPct = revenue > 0 ? (profit / revenue) * 100 : 0;
+
+          return {
+            tripId: kTrip && row[kTrip] ? String(row[kTrip]) : ('DLV-' + String(idx + 1001)),
+            date: dateStr,
+            region: regionVal,
+            branch: branchVal,
+            vehicleType: vehicleVal,
+            distanceKm: distanceKm,
+            revenue: revenue,
+            totalCost: totalCost,
+            fuelCost: fuelCost,
+            driverCost: driverCost,
+            tollCost: tollCost,
+            maintCost: maintCost,
+            otherCost: otherCost,
+            profit: profit,
+            marginPct: marginPct
+          };
+        });
+      }
+
+      function inferRegionFromBranch(branch) {
+        const b = branch.toLowerCase();
+        if (b.indexOf('เชียงใหม่') !== -1 || b.indexOf('ลำปาง') !== -1 || b.indexOf('พิษณุโลก') !== -1 || b.indexOf('เหนือ') !== -1) return 'ภาคเหนือ';
+        if (b.indexOf('ขอนแก่น') !== -1 || b.indexOf('โคราช') !== -1 || b.indexOf('นครราชสีมา') !== -1 || b.indexOf('อุดร') !== -1 || b.indexOf('อีสาน') !== -1) return 'ภาคตะวันออกเฉียงเหนือ';
+        if (b.indexOf('ชลบุรี') !== -1 || b.indexOf('ระยอง') !== -1 || b.indexOf('แหลมฉบัง') !== -1 || b.indexOf('ตะวันออก') !== -1) return 'ภาคตะวันออก';
+        if (b.indexOf('สุราษฎร์') !== -1 || b.indexOf('หาดใหญ่') !== -1 || b.indexOf('สงขลา') !== -1 || b.indexOf('ภูเก็ต') !== -1 || b.indexOf('ใต้') !== -1) return 'ภาคใต้';
+        return 'ภาคกลางและปริมณฑล';
+      }
+
+      // Attempt live load from Google Sheet via /gviz/tq
+      async function loadFromGoogleSheet() {
+        const sheetId = document.getElementById('inputSheetId').value.trim() || CONFIG.spreadsheetId;
+        const factSheet = document.getElementById('inputFactSheet').value.trim() || CONFIG.factSheet;
+
+        setConnectionStatus('loading', 'กำลังดึงข้อมูลจาก /gviz/tq (' + factSheet + ')...');
+        document.getElementById('gvizEndpointPreview').textContent =
+          'https://docs.google.com/spreadsheets/d/' + sheetId + '/gviz/tq?tqx=out:json&sheet=' + factSheet;
+
+        try {
+          // 1. Fetch main sheet (fact_delivery, or default first sheet if fact_delivery falls back)
+          let gvizMain;
+          try {
+            gvizMain = await fetchGvizSheet(sheetId, factSheet, 5500);
+          } catch (e1) {
+            gvizMain = await fetchGvizSheet(sheetId, '', 5500);
+          }
+
+          const rawMainRows = gvizTableToObjects(gvizMain);
+          if (!rawMainRows || rawMainRows.length === 0) {
+            throw new Error('ไม่พบแถวข้อมูลในตาราง');
+          }
+
+          // 2. Attempt to load extension/dimension tables configured in inputDimSheets via /gviz/tq and join automatically
+          const dimLookups = { branchMap: {}, vehicleMap: {}, regionMap: {}, expenseMap: {}, routeMap: {}, driverMap: {} };
+          const dimSheetsRaw = (document.getElementById('inputDimSheets').value || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+
+          await Promise.all(dimSheetsRaw.map(async function (dimName) {
+            try {
+              const gvizDim = await fetchGvizSheet(sheetId, dimName, 3500);
+              const dimRows = gvizTableToObjects(gvizDim);
+              if (!dimRows || dimRows.length === 0) return;
+              const s0 = dimRows[0];
+              const lowerName = dimName.toLowerCase();
+
+              if (lowerName.indexOf('branch') !== -1 || lowerName.indexOf('สาขา') !== -1) {
+                const kId = findKey(s0, ['branch_id', 'id', 'code', 'รหัสสาขา']);
+                const kName = findKey(s0, ['branch_name', 'name', 'ชื่อสาขา', 'สาขา']);
+                const kReg = findKey(s0, ['region_name', 'region', 'ภาค', 'ภูมิภาค']);
+                if (kId && kName) {
+                  dimRows.forEach(function (dr) {
+                    dimLookups.branchMap[String(dr[kId]).trim()] = {
+                      name: String(dr[kName]).trim(),
+                      region: kReg && dr[kReg] ? String(dr[kReg]).trim() : ''
+                    };
+                  });
+                }
+              } else if (lowerName.indexOf('vehicle') !== -1 || lowerName.indexOf('truck') !== -1 || lowerName.indexOf('รถ') !== -1) {
+                const kId = findKey(s0, ['vehicle_id', 'truck_id', 'id', 'code', 'รหัสรถ', 'ทะเบียน']);
+                const kType = findKey(s0, ['vehicle_type', 'truck_type', 'type', 'name', 'ชนิดรถ', 'ประเภทรถ']);
+                if (kId && kType) {
+                  dimRows.forEach(function (dr) {
+                    dimLookups.vehicleMap[String(dr[kId]).trim()] = {
+                      name: String(dr[kType]).trim()
+                    };
+                  });
+                }
+              } else if (lowerName.indexOf('region') !== -1 || lowerName.indexOf('ภาค') !== -1) {
+                const kId = findKey(s0, ['region_id', 'id', 'code', 'รหัสภาค']);
+                const kName = findKey(s0, ['region_name', 'name', 'ชื่อภาค', 'ภาค']);
+                if (kId && kName) {
+                  dimRows.forEach(function (dr) {
+                    dimLookups.regionMap[String(dr[kId]).trim()] = {
+                      name: String(dr[kName]).trim()
+                    };
+                  });
+                }
+              } else if (lowerName.indexOf('route') !== -1 || lowerName.indexOf('เส้นทาง') !== -1) {
+                const kId = findKey(s0, ['route_id', 'route', 'id', 'รหัสเส้นทาง']);
+                const kReg = findKey(s0, ['region_name', 'region', 'ภาค', 'ภูมิภาค']);
+                if (kId && kReg) {
+                  dimRows.forEach(function (dr) {
+                    dimLookups.routeMap[String(dr[kId]).trim()] = {
+                      region: String(dr[kReg]).trim()
+                    };
+                  });
+                }
+              } else if (lowerName.indexOf('driver') !== -1 || lowerName.indexOf('คนขับ') !== -1) {
+                const kId = findKey(s0, ['driver_id', 'id', 'code', 'รหัสคนขับ']);
+                const kBranch = findKey(s0, ['branch_name', 'branch', 'สาขา', 'ชื่อสาขา']);
+                if (kId && kBranch) {
+                  dimRows.forEach(function (dr) {
+                    dimLookups.driverMap[String(dr[kId]).trim()] = {
+                      branch: String(dr[kBranch]).trim()
+                    };
+                  });
+                }
+              } else if (lowerName.indexOf('expense') !== -1 || lowerName.indexOf('cost') !== -1 || lowerName.indexOf('detail') !== -1) {
+                const kTripId = findKey(s0, ['delivery_id', 'trip_id', 'id', 'รหัสเที่ยว', 'เลขที่ใบงาน']);
+                const kAmt = findKey(s0, ['amount', 'cost', 'expense', 'จำนวนเงิน', 'ค่าใช้จ่าย', 'ต้นทุน']);
+                if (kTripId && kAmt) {
+                  dimRows.forEach(function (dr) {
+                    const tid = String(dr[kTripId]).trim();
+                    dimLookups.expenseMap[tid] = (dimLookups.expenseMap[tid] || 0) + toNum(dr[kAmt]);
+                  });
+                }
+              }
+            } catch (ignoreDimErr) {
+              // Optional extension sheet may not exist under that exact tab name
+            }
+          }));
+
+          const normalized = normalizeFactRows(rawMainRows, dimLookups);
+
+          STATE.rawRecords = normalized;
+          STATE.isLiveData = true;
+          STATE.dataSourceLabel = 'Google Sheets (/gviz/tq • ' + factSheet + ')';
+
+          setConnectionStatus('live', 'เชื่อมต่อสำเร็จ (' + fmtNumber.format(normalized.length) + ' เที่ยววิ่ง)');
+          updateBanner(true, normalized.length, sheetId, factSheet);
+          initializeDimensionsAndRender();
+        } catch (err) {
+          // Fallback to clearly-labeled realistic sample dataset for fact_delivery so the dashboard is 100% usable in sandboxed environments
+          const sampleRows = generateSampleFactDelivery();
+          STATE.rawRecords = sampleRows;
+          STATE.isLiveData = false;
+          STATE.dataSourceLabel = 'ข้อมูลตัวอย่าง (Sample Data โครงสร้าง fact_delivery)';
+
+          setConnectionStatus('sample', 'โหมดข้อมูลตัวอย่าง (Sample Data • ' + fmtNumber.format(sampleRows.length) + ' เที่ยววิ่ง)');
+          updateBanner(false, sampleRows.length, sheetId, factSheet);
+          initializeDimensionsAndRender();
+        }
+      }
+
+      // Deterministic, realistic Sample Dataset matching `fact_delivery` + dimensions (clearly labeled when active)
+      function generateSampleFactDelivery() {
+        const branches = [
+          { name: 'สาขาบางนา (Hub กลาง)', region: 'ภาคกลางและปริมณฑล', baseDist: 140 },
+          { name: 'สาขาวังน้อย (อยุธยา)', region: 'ภาคกลางและปริมณฑล', baseDist: 190 },
+          { name: 'สาขาแหลมฉบัง (ชลบุรี)', region: 'ภาคตะวันออก', baseDist: 210 },
+          { name: 'สาขาระยอง', region: 'ภาคตะวันออก', baseDist: 250 },
+          { name: 'สาขานครราชสีมา', region: 'ภาคตะวันออกเฉียงเหนือ', baseDist: 340 },
+          { name: 'สาขาขอนแก่น', region: 'ภาคตะวันออกเฉียงเหนือ', baseDist: 460 },
+          { name: 'สาขาเชียงใหม่', region: 'ภาคเหนือ', baseDist: 680 },
+          { name: 'สาขาพิษณุโลก', region: 'ภาคเหนือ', baseDist: 420 },
+          { name: 'สาขาสุราษฎร์ธานี', region: 'ภาคใต้', baseDist: 640 },
+          { name: 'สาขาหาดใหญ่ (สงขลา)', region: 'ภาคใต้', baseDist: 890 }
+        ];
+
+        const vehicles = [
+          { type: 'รถกระบะตู้ทึบ 4 ล้อ', baseRevPerKm: 18.5, baseCostPerKm: 12.2 },
+          { type: 'รถบรรทุก 6 ล้อ (ตู้แห้ง)', baseRevPerKm: 26.0, baseCostPerKm: 18.4 },
+          { type: 'รถบรรทุก 10 ล้อ', baseRevPerKm: 34.5, baseCostPerKm: 24.8 },
+          { type: 'รถหัวลากเทรลเลอร์ 18 ล้อ', baseRevPerKm: 44.0, baseCostPerKm: 31.0 },
+          { type: 'รถห้องเย็นควบคุมอุณหภูมิ', baseRevPerKm: 39.0, baseCostPerKm: 30.2 }
+        ];
+
+        const rows = [];
+        // Generate 240 delivery trips across 4 months (Jan - Apr 2025)
+        let seed = 42;
+        function pseudoRand() {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        }
+
+        const startMs = Date.UTC(2025, 0, 1);
+        const totalDays = 115; // Jan 1 to Apr 25, 2025
+
+        for (let i = 0; i < 240; i++) {
+          const dayOffset = Math.floor(pseudoRand() * totalDays);
+          const dt = new Date(startMs + dayOffset * 86400000);
+          const dateStr = dt.toISOString().slice(0, 10);
+
+          const b = branches[Math.floor(pseudoRand() * branches.length)];
+          const v = vehicles[Math.floor(pseudoRand() * vehicles.length)];
+
+          const distFactor = 0.75 + pseudoRand() * 0.65;
+          const distanceKm = Math.round(b.baseDist * distFactor);
+
+          // Simulate slight branch/vehicle variations so executive insights find real patterns
+          let costMultiplier = 0.88 + pseudoRand() * 0.34;
+          if (b.name.indexOf('หาดใหญ่') !== -1 && v.type.indexOf('ห้องเย็น') !== -1) {
+            costMultiplier += 0.18; // Higher fuel/cooling cost on long southern route
+          }
+          if (b.name.indexOf('แหลมฉบัง') !== -1 || b.name.indexOf('บางนา') !== -1) {
+            costMultiplier -= 0.06; // High backhaul utilization efficiency
+          }
+
+          const totalCost = Math.round(distanceKm * v.baseCostPerKm * costMultiplier);
+          const fuelCost = Math.round(totalCost * (0.46 + pseudoRand() * 0.06));
+          const driverCost = Math.round(totalCost * (0.24 + pseudoRand() * 0.04));
+          const maintCost = Math.round(totalCost * (0.13 + pseudoRand() * 0.03));
+          const tollCost = Math.round(totalCost * 0.08);
+          const otherCost = Math.max(0, totalCost - (fuelCost + driverCost + maintCost + tollCost));
+
+          const revMultiplier = 0.94 + pseudoRand() * 0.24;
+          const revenue = Math.round(distanceKm * v.baseRevPerKm * revMultiplier);
+          const profit = revenue - totalCost;
+          const marginPct = revenue > 0 ? (profit / revenue) * 100 : 0;
+
+          rows.push({
+            tripId: 'FD-25' + String(i + 1001),
+            date: dateStr,
+            region: b.region,
+            branch: b.name,
+            vehicleType: v.type,
+            distanceKm: distanceKm,
+            revenue: revenue,
+            totalCost: totalCost,
+            fuelCost: fuelCost,
+            driverCost: driverCost,
+            tollCost: tollCost,
+            maintCost: maintCost,
+            otherCost: otherCost,
+            profit: profit,
+            marginPct: marginPct
+          });
+        }
+
+        rows.sort(function (a, b) { return a.date.localeCompare(b.date); });
+        return rows;
+      }
+
+      function setConnectionStatus(mode, text) {
+        const dot = document.getElementById('connectionStatusDot');
+        const txt = document.getElementById('connectionStatusText');
+        dot.className = 'status-dot ' + (mode === 'live' ? 'live' : mode === 'sample' ? 'sample' : '');
+        txt.textContent = text;
+      }
+
+      function updateBanner(isLive, count, sheetId, factSheet) {
+        const banner = document.getElementById('datasourceBanner');
+        const title = document.getElementById('bannerTitle');
+        const desc = document.getElementById('bannerDesc');
+        const badge = document.getElementById('recordCountBadge');
+
+        badge.textContent = fmtNumber.format(count) + ' เที่ยววิ่ง';
+
+        if (isLive) {
+          banner.className = 'datasource-banner';
+          title.textContent = 'เชื่อมต่อข้อมูลจริงจาก Google Sheet (/gviz/tq) สำเร็จ:';
+          desc.innerHTML = 'ดึงข้อมูลสดจาก Spreadsheet <span class="code-badge">' + sheetId + '</span> ตาราง <span class="code-badge">' + factSheet + '</span> เรียบร้อยแล้ว';
+        } else {
+          banner.className = 'datasource-banner sample-mode';
+          title.textContent = 'กำลังแสดงผลด้วยข้อมูลตัวอย่าง (Sample Data - โครงสร้าง fact_delivery):';
+          desc.innerHTML = 'ชุดโค้ดเชื่อมต่อ <span class="code-badge">/gviz/tq</span> ของชีต <span class="code-badge">' + sheetId + '</span> พร้อมใช้งานเต็มรูปแบบ (หากเปิดไฟล์ HTML บนเบราว์เซอร์ที่เข้าถึง Google Sheet ที่เปิดแชร์สาธารณะ ระบบจะดึงข้อมูลจริงให้อัตโนมัติ)';
+        }
+      }
+
+      // =========================================================================
+      // 3. MULTI-SELECT FILTERS & DIMENSION INITIALIZATION
+      // =========================================================================
+      function uniqueSorted(arr) {
+        return Array.from(new Set(arr)).filter(Boolean).sort(function (a, b) {
+          return a.localeCompare(b, 'th');
+        });
+      }
+
+      function initializeDimensionsAndRender() {
+        const recs = STATE.rawRecords;
+        STATE.allDimensions.regions = uniqueSorted(recs.map(function (r) { return r.region; }));
+        STATE.allDimensions.branches = uniqueSorted(recs.map(function (r) { return r.branch; }));
+        STATE.allDimensions.vehicles = uniqueSorted(recs.map(function (r) { return r.vehicleType; }));
+
+        // Select all by default
+        STATE.filters.regions = new Set(STATE.allDimensions.regions);
+        STATE.filters.branches = new Set(STATE.allDimensions.branches);
+        STATE.filters.vehicles = new Set(STATE.allDimensions.vehicles);
+
+        // Date min/max
+        const dates = recs.map(function (r) { return r.date; }).filter(Boolean).sort();
+        const minDate = dates[0] || '2025-01-01';
+        const maxDate = dates[dates.length - 1] || '2025-04-30';
+
+        STATE.filters.dateStart = minDate;
+        STATE.filters.dateEnd = maxDate;
+
+        const elStart = document.getElementById('filterDateStart');
+        const elEnd = document.getElementById('filterDateEnd');
+        elStart.value = minDate;
+        elEnd.value = maxDate;
+
+        buildMultiSelectWidget('msRegion', STATE.allDimensions.regions, STATE.filters.regions, 'ภาค');
+        buildMultiSelectWidget('msBranch', STATE.allDimensions.branches, STATE.filters.branches, 'สาขา');
+        buildMultiSelectWidget('msVehicle', STATE.allDimensions.vehicles, STATE.filters.vehicles, 'ชนิดรถ');
+
+        applyFiltersAndUpdateAll();
+      }
+
+      function buildMultiSelectWidget(containerId, items, selectedSet, labelUnit) {
+        const wrapper = document.getElementById(containerId);
+        const trigger = wrapper.querySelector('.ms-trigger');
+        const triggerText = wrapper.querySelector('.ms-trigger-text');
+        const badge = wrapper.querySelector('[data-role="badge"]');
+        const listEl = wrapper.querySelector('[data-role="list"]');
+        const searchInput = wrapper.querySelector('.ms-search-input');
+        const btnAll = wrapper.querySelector('[data-action="all"]');
+        const btnClear = wrapper.querySelector('[data-action="clear"]');
+
+        function renderList(filterKeyword) {
+          const kw = (filterKeyword || '').trim().toLowerCase();
+          listEl.innerHTML = '';
+          items.forEach(function (item) {
+            if (kw && item.toLowerCase().indexOf(kw) === -1) return;
+            const li = document.createElement('li');
+            li.className = 'ms-item';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = selectedSet.has(item);
+            const span = document.createElement('span');
+            span.textContent = item;
+
+            li.appendChild(cb);
+            li.appendChild(span);
+
+            li.addEventListener('click', function (e) {
+              if (e.target !== cb) cb.checked = !cb.checked;
+              if (cb.checked) {
+                selectedSet.add(item);
+              } else {
+                selectedSet.delete(item);
+              }
+              updateTriggerSummary();
+              applyFiltersAndUpdateAll();
+            });
+
+            listEl.appendChild(li);
+          });
+        }
+
+        function updateTriggerSummary() {
+          const count = selectedSet.size;
+          const total = items.length;
+          if (count === total) {
+            triggerText.textContent = 'เลือกทั้งหมด (' + total + ' ' + labelUnit + ')';
+            badge.textContent = 'ทั้งหมด';
+          } else if (count === 0) {
+            triggerText.textContent = 'ไม่ได้เลือก';
+            badge.textContent = '0';
+          } else if (count <= 2) {
+            triggerText.textContent = Array.from(selectedSet).join(', ');
+            badge.textContent = count + '/' + total;
+          } else {
+            triggerText.textContent = 'เลือกแล้ว ' + count + ' ' + labelUnit;
+            badge.textContent = count + '/' + total;
+          }
+        }
+
+        trigger.onclick = function (e) {
+          e.stopPropagation();
+          const isOpen = wrapper.classList.contains('open');
+          closeAllMultiSelects();
+          if (!isOpen) wrapper.classList.add('open');
+        };
+
+        wrapper.querySelector('.ms-dropdown').onclick = function (e) {
+          e.stopPropagation();
+        };
+
+        searchInput.oninput = function () {
+          renderList(searchInput.value);
+        };
+
+        btnAll.onclick = function () {
+          items.forEach(function (i) { selectedSet.add(i); });
+          renderList(searchInput.value);
+          updateTriggerSummary();
+          applyFiltersAndUpdateAll();
+        };
+
+        btnClear.onclick = function () {
+          selectedSet.clear();
+          renderList(searchInput.value);
+          updateTriggerSummary();
+          applyFiltersAndUpdateAll();
+        };
+
+        renderList('');
+        updateTriggerSummary();
+      }
+
+      function closeAllMultiSelects() {
+        document.querySelectorAll('.ms-wrapper.open').forEach(function (el) {
+          el.classList.remove('open');
+        });
+      }
+
+      document.addEventListener('click', closeAllMultiSelects);
+
+      // =========================================================================
+      // 4. FILTERING & TIME GRANULARITY (MONTH / WEEK / DAY) AGGREGATION
+      // =========================================================================
+      function applyFiltersAndUpdateAll() {
+        const dStart = document.getElementById('filterDateStart').value;
+        const dEnd = document.getElementById('filterDateEnd').value;
+        STATE.filters.dateStart = dStart;
+        STATE.filters.dateEnd = dEnd;
+
+        STATE.filteredRecords = STATE.rawRecords.filter(function (r) {
+          if (dStart && r.date < dStart) return false;
+          if (dEnd && r.date > dEnd) return false;
+          if (!STATE.filters.regions.has(r.region)) return false;
+          if (!STATE.filters.branches.has(r.branch)) return false;
+          if (!STATE.filters.vehicles.has(r.vehicleType)) return false;
+          return true;
+        });
+
+        renderActiveFiltersSummary();
+        renderKPIs();
+        renderExecutiveInsights();
+        renderTimeSeriesAndPeriodTable();
+        renderCostBreakdownChart();
+        renderDimensionCharts();
+        renderDetailTable();
+      }
+
+      function renderActiveFiltersSummary() {
+        const bar = document.getElementById('activeFiltersSummary');
+        const total = STATE.rawRecords.length;
+        const current = STATE.filteredRecords.length;
+
+        const chips = [];
+        chips.push('<span class="filter-chip">แสดง ' + fmtNumber.format(current) + ' จาก ' + fmtNumber.format(total) + ' เที่ยววิ่ง</span>');
+
+        if (STATE.filters.dateStart && STATE.filters.dateEnd) {
+          chips.push('<span class="filter-chip">วันที่: ' + STATE.filters.dateStart + ' ถึง ' + STATE.filters.dateEnd + '</span>');
+        }
+        if (STATE.filters.regions.size < STATE.allDimensions.regions.length) {
+          chips.push('<span class="filter-chip">ภาค: ' + STATE.filters.regions.size + ' ภาค</span>');
+        }
+        if (STATE.filters.branches.size < STATE.allDimensions.branches.length) {
+          chips.push('<span class="filter-chip">สาขา: ' + STATE.filters.branches.size + ' สาขา</span>');
+        }
+        if (STATE.filters.vehicles.size < STATE.allDimensions.vehicles.length) {
+          chips.push('<span class="filter-chip">ชนิดรถ: ' + STATE.filters.vehicles.size + ' ชนิด</span>');
+        }
+
+        bar.innerHTML = chips.join(' ');
+      }
+
+      // Compute KPIs
+      function renderKPIs() {
+        const recs = STATE.filteredRecords;
+        const trips = recs.length;
+
+        let totalRev = 0;
+        let totalCost = 0;
+        let totalFuel = 0;
+        let totalDist = 0;
+        let profitableCount = 0;
+        let lossCount = 0;
+
+        for (let i = 0; i < trips; i++) {
+          const r = recs[i];
+          totalRev += r.revenue;
+          totalCost += r.totalCost;
+          totalFuel += r.fuelCost;
+          totalDist += r.distanceKm;
+          if (r.profit >= 0) profitableCount++;
+          else lossCount++;
+        }
+
+        const totalProfit = totalRev - totalCost;
+        const revPerTrip = trips > 0 ? totalRev / trips : 0;
+        const costPerTrip = trips > 0 ? totalCost / trips : 0;
+        const profitPerTrip = trips > 0 ? totalProfit / trips : 0;
+        const avgDist = trips > 0 ? totalDist / trips : 0;
+        const revPerKm = totalDist > 0 ? totalRev / totalDist : 0;
+        const costPerKm = totalDist > 0 ? totalCost / totalDist : 0;
+        const marginPct = totalRev > 0 ? (totalProfit / totalRev) * 100 : 0;
+        const costRatio = totalRev > 0 ? (totalCost / totalRev) * 100 : 0;
+        const fuelShare = totalCost > 0 ? (totalFuel / totalCost) * 100 : 0;
+        const profitablePct = trips > 0 ? (profitableCount / trips) * 100 : 0;
+
+        document.getElementById('kpiRevenue').textContent = fmtCurrency.format(totalRev);
+        document.getElementById('kpiRevPerTrip').textContent = 'เฉลี่ย ' + fmtCurrency.format(revPerTrip) + ' / เที่ยว';
+        document.getElementById('kpiRevPerKm').textContent = '฿' + fmtDecimal.format(revPerKm) + ' / กม.';
+
+        document.getElementById('kpiCost').textContent = fmtCurrency.format(totalCost);
+        document.getElementById('kpiCostRatio').textContent = 'คิดเป็น ' + fmtDecimal.format(costRatio) + '% ของรายได้';
+        document.getElementById('kpiTopCostDriver').textContent = 'น้ำมัน ' + fmtDecimal.format(fuelShare) + '%';
+
+        document.getElementById('kpiCostPerTrip').textContent = fmtCurrency.format(costPerTrip);
+        document.getElementById('kpiCostPerKm').textContent = 'ต้นทุน ฿' + fmtDecimal.format(costPerKm) + ' / กม.';
+        document.getElementById('kpiAvgDistance').textContent = 'เฉลี่ย ' + fmtNumber.format(avgDist) + ' กม./เที่ยว';
+
+        document.getElementById('kpiProfit').textContent = fmtCurrency.format(totalProfit);
+        document.getElementById('kpiProfitPerTrip').textContent = 'กำไร ' + fmtCurrency.format(profitPerTrip) + ' / เที่ยว';
+        const marginBadge = document.getElementById('kpiMarginBadge');
+        marginBadge.textContent = 'Margin ' + fmtDecimal.format(marginPct) + '%';
+        marginBadge.className = 'badge-trend ' + (marginPct >= 15 ? 'up' : marginPct >= 0 ? 'neutral' : 'down');
+
+        document.getElementById('kpiTrips').textContent = fmtNumber.format(trips) + ' เที่ยว';
+        document.getElementById('kpiProfitableTrips').textContent = 'เที่ยวมีกำไร ' + fmtDecimal.format(profitablePct) + '%';
+        document.getElementById('kpiLossTripsBadge').textContent = 'ขาดทุน ' + fmtNumber.format(lossCount) + ' เที่ยว';
+      }
+
+      // =========================================================================
+      // 5. EXECUTIVE AUTOMATED SWOT INSIGHTS (ข้อดี ข้อเสีย จุดเด่น จุดด้อย)
+      // =========================================================================
+      function groupByDimension(records, keyField) {
+        const map = {};
+        records.forEach(function (r) {
+          const k = r[keyField] || 'ไม่ระบุ';
+          if (!map[k]) {
+            map[k] = {
+              name: k,
+              trips: 0,
+              revenue: 0,
+              cost: 0,
+              profit: 0,
+              distance: 0,
+              lossTrips: 0
+            };
+          }
+          const g = map[k];
+          g.trips += 1;
+          g.revenue += r.revenue;
+          g.cost += r.totalCost;
+          g.profit += r.profit;
+          g.distance += r.distanceKm;
+          if (r.profit < 0) g.lossTrips += 1;
+        });
+
+        return Object.keys(map).map(function (k) {
+          const g = map[k];
+          g.costPerTrip = g.trips > 0 ? g.cost / g.trips : 0;
+          g.revPerTrip = g.trips > 0 ? g.revenue / g.trips : 0;
+          g.costPerKm = g.distance > 0 ? g.cost / g.distance : 0;
+          g.marginPct = g.revenue > 0 ? (g.profit / g.revenue) * 100 : 0;
+          return g;
+        });
+      }
+
+      function renderExecutiveInsights() {
+        const recs = STATE.filteredRecords;
+        const elS = document.getElementById('insightStrengths');
+        const elW = document.getElementById('insightWeaknesses');
+        const elO = document.getElementById('insightOpportunities');
+        const elR = document.getElementById('insightRisks');
+
+        if (recs.length === 0) {
+          const emptyMsg = '<li>ไม่มีข้อมูลที่ตรงกับตัวกรองที่เลือก กรุณาปรับเงื่อนไขตัวกรอง</li>';
+          elS.innerHTML = emptyMsg;
+          elW.innerHTML = emptyMsg;
+          elO.innerHTML = emptyMsg;
+          elR.innerHTML = emptyMsg;
+          return;
+        }
+
+        const byBranch = groupByDimension(recs, 'branch');
+        const byVehicle = groupByDimension(recs, 'vehicleType');
+        const byRegion = groupByDimension(recs, 'region');
+
+        const bestProfitBranch = byBranch.slice().sort(function (a, b) { return b.profit - a.profit; })[0];
+        const bestMarginRegion = byRegion.slice().sort(function (a, b) { return b.marginPct - a.marginPct; })[0];
+        const lowestMarginBranch = byBranch.slice().sort(function (a, b) { return a.marginPct - b.marginPct; })[0];
+        const highestCostPerTripVehicle = byVehicle.slice().sort(function (a, b) { return b.costPerTrip - a.costPerTrip; })[0];
+        const bestMarginVehicle = byVehicle.slice().sort(function (a, b) { return b.marginPct - a.marginPct; })[0];
+        const lowestCostPerKmVehicle = byVehicle.slice().sort(function (a, b) { return a.costPerKm - b.costPerKm; })[0];
+
+        // Cost drivers
+        let fuel = 0, driver = 0, maint = 0, toll = 0, totalC = 0;
+        let lossTrips = [];
+        recs.forEach(function (r) {
+          fuel += r.fuelCost;
+          driver += r.driverCost;
+          maint += r.maintCost;
+          toll += r.tollCost;
+          totalC += r.totalCost;
+          if (r.profit < 0) lossTrips.push(r);
+        });
+        lossTrips.sort(function (a, b) { return a.profit - b.profit; });
+
+        // 1. Strengths
+        elS.innerHTML = [
+          '<li><strong>สาขาทำกำไรสูงสุด:</strong> ' + bestProfitBranch.name + ' สร้างกำไรสุทธิ <strong>' + fmtCurrency.format(bestProfitBranch.profit) + '</strong> (Margin ' + fmtDecimal.format(bestProfitBranch.marginPct) + '%) จาก ' + bestProfitBranch.trips + ' เที่ยว</li>',
+          '<li><strong>ภูมิภาคที่โดดเด่น:</strong> ' + bestMarginRegion.name + ' มีอัตรากำไรสูงสุดที่ <strong>' + fmtDecimal.format(bestMarginRegion.marginPct) + '%</strong> (รายได้เฉลี่ย ' + fmtCurrency.format(bestMarginRegion.revPerTrip) + '/เที่ยว)</li>',
+          '<li><strong>ชนิดรถที่ให้ผลตอบแทนดีสุด:</strong> ' + bestMarginVehicle.name + ' ทำอัตรากำไรเฉลี่ย <strong>' + fmtDecimal.format(bestMarginVehicle.marginPct) + '%</strong></li>'
+        ].join('');
+
+        // 2. Weaknesses
+        const fuelPct = totalC > 0 ? (fuel / totalC) * 100 : 0;
+        const driverPct = totalC > 0 ? (driver / totalC) * 100 : 0;
+        elW.innerHTML = [
+          '<li><strong>สาขาที่อัตรากำไรต่ำสุด:</strong> ' + lowestMarginBranch.name + ' มี Margin เพียง <strong>' + fmtDecimal.format(lowestMarginBranch.marginPct) + '%</strong> (ต้นทุนเฉลี่ย ' + fmtCurrency.format(lowestMarginBranch.costPerTrip) + '/เที่ยว)</li>',
+          '<li><strong>ตัวการต้นทุนหลัก:</strong> ค่าน้ำมันเชื้อเพลิงคิดเป็น <strong>' + fmtDecimal.format(fuelPct) + '%</strong> และค่าเที่ยวคนขับ <strong>' + fmtDecimal.format(driverPct) + '%</strong> ของค่าใช้จ่ายทั้งหมด</li>',
+          '<li><strong>ชนิดรถที่ต้นทุนต่อเที่ยวสูงสุด:</strong> ' + highestCostPerTripVehicle.name + ' เฉลี่ย <strong>' + fmtCurrency.format(highestCostPerTripVehicle.costPerTrip) + '/เที่ยว</strong> (฿' + fmtDecimal.format(highestCostPerTripVehicle.costPerKm) + '/กม.)</li>'
+        ].join('');
+
+        // 3. Opportunities
+        elO.innerHTML = [
+          '<li><strong>ความคุ้มค่าระยะทาง:</strong> ' + lowestCostPerKmVehicle.name + ' มีต้นทุนต่อกิโลเมตรต่ำสุดเพียง <strong>฿' + fmtDecimal.format(lowestCostPerKmVehicle.costPerKm) + '/กม.</strong> เหมาะจัดสรรเพิ่มในเส้นทางที่มีปริมาณงานสม่ำเสมอ</li>',
+          '<li><strong>การลดต้นทุนเชื้อเพลิง 5%:</strong> หากบริหารเที่ยววิ่งขากลับ (Backhaul) และลดค่าน้ำมันลง 5% จะช่วยเพิ่มกำไรสุทธิได้ทันที <strong>' + fmtCurrency.format(fuel * 0.05) + '</strong></li>'
+        ].join('');
+
+        // 4. Risks / Anomalies
+        if (lossTrips.length > 0) {
+          const worst = lossTrips[0];
+          elR.innerHTML = [
+            '<li><strong>พบเที่ยววิ่งที่ขาดทุนรวม ' + lossTrips.length + ' เที่ยว:</strong> คิดเป็น ' + fmtDecimal.format((lossTrips.length / recs.length) * 100) + '% ของเที่ยววิ่งทั้งหมด จึงควรตรวจสอบการตีรถเปล่าหรือการคิดราคาค่าขนส่ง</li>',
+            '<li><strong>รายการที่ขาดทุนสูงสุด:</strong> รหัส <strong>' + worst.tripId + '</strong> (' + worst.branch + ' • ' + worst.vehicleType + ') ขาดทุน <strong>' + fmtCurrency.format(Math.abs(worst.profit)) + '</strong></li>'
+          ].join('');
+        } else {
+          elR.innerHTML = [
+            '<li><strong>ทุกเที่ยววิ่งมีกำไร (Zero Loss Trips):</strong> ไม่พบรายการเดินรถที่ขาดทุนในช่วงเงื่อนไขที่เลือก</li>'
+          ].join('');
+        }
+      }
+
+      // =========================================================================
+      // 6. TIME GRANULARITY (MONTH / WEEK / DAY) CHART & SUMMARY TABLE
+      // =========================================================================
+      function getPeriodKeyAndLabel(dateStr, granularity) {
+        if (granularity === 'day') {
+          return { key: dateStr, label: dateStr };
+        }
+        const parts = dateStr.split('-');
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10);
+        const d = parseInt(parts[2], 10);
+
+        const thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        if (granularity === 'month') {
+          const key = y + '-' + String(m).padStart(2, '0');
+          const label = thaiMonths[m - 1] + ' ' + (y + 543);
+          return { key: key, label: label };
+        }
+
+        // ISO Week calculation for 'week'
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        const dayNum = dt.getUTCDay() || 7;
+        dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+        const weekNo = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+        const key = dt.getUTCFullYear() + '-W' + String(weekNo).padStart(2, '0');
+        const label = 'สัปดาห์ W' + String(weekNo).padStart(2, '0') + '/' + dt.getUTCFullYear();
+        return { key: key, label: label };
+      }
+
+      function renderTimeSeriesAndPeriodTable() {
+        const gran = STATE.periodGranularity;
+        const recs = STATE.filteredRecords;
+
+        const periodMap = {};
+        recs.forEach(function (r) {
+          const info = getPeriodKeyAndLabel(r.date, gran);
+          if (!periodMap[info.key]) {
+            periodMap[info.key] = {
+              key: info.key,
+              label: info.label,
+              trips: 0,
+              distance: 0,
+              revenue: 0,
+              cost: 0,
+              profit: 0
+            };
+          }
+          const p = periodMap[info.key];
+          p.trips += 1;
+          p.distance += r.distanceKm;
+          p.revenue += r.revenue;
+          p.cost += r.totalCost;
+          p.profit += r.profit;
+        });
+
+        const periods = Object.keys(periodMap).sort().map(function (k) {
+          const p = periodMap[k];
+          p.costPerTrip = p.trips > 0 ? p.cost / p.trips : 0;
+          p.revPerTrip = p.trips > 0 ? p.revenue / p.trips : 0;
+          p.marginPct = p.revenue > 0 ? (p.profit / p.revenue) * 100 : 0;
+          return p;
+        });
+
+        // Update Period Table
+        const titleMap = {
+          month: 'ตารางสรุปตัวเลขรายเดือน (Monthly Summary)',
+          week: 'ตารางสรุปตัวเลขรายสัปดาห์ (Weekly Summary)',
+          day: 'ตารางสรุปตัวเลขรายวัน (Daily Summary)'
+        };
+        document.getElementById('periodTableTitle').textContent = titleMap[gran];
+
+        const tbody = document.getElementById('periodTableBody');
+        if (periods.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" class="empty-state">ไม่พบข้อมูลในช่วงเวลาที่เลือก</td></tr>';
+        } else {
+          tbody.innerHTML = periods.map(function (p) {
+            const marginClass = p.marginPct >= 18 ? 'good' : p.marginPct >= 8 ? 'warn' : 'bad';
+            return '<tr>' +
+              '<td><strong>' + p.label + '</strong></td>' +
+              '<td class="num">' + fmtNumber.format(p.trips) + '</td>' +
+              '<td class="num">' + fmtNumber.format(p.distance) + '</td>' +
+              '<td class="num" style="color:var(--brand-dark); font-weight:600;">' + fmtNumber.format(p.revenue) + '</td>' +
+              '<td class="num" style="color:var(--rose-dark);">' + fmtNumber.format(p.cost) + '</td>' +
+              '<td class="num" style="color:' + (p.profit >= 0 ? 'var(--emerald-dark)' : 'var(--rose-dark)') + '; font-weight:600;">' + fmtNumber.format(p.profit) + '</td>' +
+              '<td class="num"><span class="status-tag ' + marginClass + '">' + fmtDecimal.format(p.marginPct) + '%</span></td>' +
+              '<td class="num"><strong>' + fmtNumber.format(Math.round(p.costPerTrip)) + '</strong></td>' +
+              '<td class="num">' + fmtNumber.format(Math.round(p.revPerTrip)) + '</td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        // Render Chart.js Time Series
+        if (typeof Chart === 'undefined') return;
+        const ctx = document.getElementById('chartTimeSeries').getContext('2d');
+        if (STATE.charts.timeSeries) {
+          STATE.charts.timeSeries.destroy();
+        }
+
+        STATE.charts.timeSeries = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: periods.map(function (p) { return p.label; }),
+            datasets: [
+              {
+                type: 'line',
+                label: 'ต้นทุนต่อเที่ยว (บาท/เที่ยว)',
+                data: periods.map(function (p) { return Math.round(p.costPerTrip); }),
+                borderColor: '#f59e0b',
+                backgroundColor: '#fef3c7',
+                borderWidth: 2.5,
+                pointRadius: 4,
+                tension: 0.3,
+                yAxisID: 'y1'
+              },
+              {
+                type: 'bar',
+                label: 'รายได้รวม (บาท)',
+                data: periods.map(function (p) { return p.revenue; }),
+                backgroundColor: 'rgba(2, 132, 199, 0.85)',
+                borderRadius: 5,
+                yAxisID: 'y'
+              },
+              {
+                type: 'bar',
+                label: 'ค่าใช้จ่ายรวม (บาท)',
+                data: periods.map(function (p) { return p.cost; }),
+                backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                borderRadius: 5,
+                yAxisID: 'y'
+              },
+              {
+                type: 'bar',
+                label: 'กำไรสุทธิ (บาท)',
+                data: periods.map(function (p) { return p.profit; }),
+                backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                borderRadius: 5,
+                yAxisID: 'y'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: { font: { family: 'Prompt', size: 12 } }
+              }
+            },
+            scales: {
+              y: {
+                type: 'linear',
+                position: 'left',
+                title: { display: true, text: 'รายได้ / ค่าใช้จ่าย / กำไร (บาท)', font: { family: 'Prompt', size: 11 } },
+                ticks: {
+                  callback: function (v) { return '฿' + (v >= 1000 ? (v / 1000) + 'k' : v); }
+                }
+              },
+              y1: {
+                type: 'linear',
+                position: 'right',
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: 'ต้นทุนต่อเที่ยว (บาท)', font: { family: 'Prompt', size: 11 } },
+                ticks: {
+                  callback: function (v) { return '฿' + fmtNumber.format(v); }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // =========================================================================
+      // 7. COST BREAKDOWN & MULTI-DIMENSIONAL CHARTS
+      // =========================================================================
+      function renderCostBreakdownChart() {
+        const recs = STATE.filteredRecords;
+        let fuel = 0, driver = 0, maint = 0, toll = 0, other = 0;
+        recs.forEach(function (r) {
+          fuel += r.fuelCost;
+          driver += r.driverCost;
+          maint += r.maintCost;
+          toll += r.tollCost;
+          other += r.otherCost;
+        });
+
+        const total = fuel + driver + maint + toll + other;
+        const categories = [
+          { label: 'ค่าน้ำมันเชื้อเพลิง', val: fuel, color: '#ef4444' },
+          { label: 'ค่าเที่ยว/เบี้ยเลี้ยงคนขับ', val: driver, color: '#f59e0b' },
+          { label: 'ค่าซ่อมบำรุงและอะไหล่', val: maint, color: '#0284c7' },
+          { label: 'ค่าทางด่วน/ค่าผ่านทาง', val: toll, color: '#6366f1' },
+          { label: 'ค่าใช้จ่ายอื่นๆ', val: other, color: '#64748b' }
+        ];
+
+        const legendEl = document.getElementById('costBreakdownLegend');
+        legendEl.innerHTML = categories.map(function (c) {
+          const pct = total > 0 ? (c.val / total) * 100 : 0;
+          return '<div style="display:flex; justify-content:space-between; border-bottom:1px dashed var(--border); padding:3px 0;">' +
+            '<span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + c.color + ';margin-right:6px;"></span>' + c.label + '</span>' +
+            '<strong>' + fmtDecimal.format(pct) + '%</strong>' +
+          '</div>';
+        }).join('');
+
+        if (typeof Chart === 'undefined') return;
+        const ctx = document.getElementById('chartCostBreakdown').getContext('2d');
+        if (STATE.charts.costBreakdown) STATE.charts.costBreakdown.destroy();
+
+        STATE.charts.costBreakdown = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: categories.map(function (c) { return c.label; }),
+            datasets: [{
+              data: categories.map(function (c) { return c.val; }),
+              backgroundColor: categories.map(function (c) { return c.color; }),
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: { display: false }
+            }
+          }
+        });
+      }
+
+      function renderDimensionCharts() {
+        if (typeof Chart === 'undefined') return;
+        const recs = STATE.filteredRecords;
+
+        // 1. Branch Chart
+        const byBranch = groupByDimension(recs, 'branch').sort(function (a, b) { return b.revenue - a.revenue; });
+        const ctxBranch = document.getElementById('chartBranch').getContext('2d');
+        if (STATE.charts.branch) STATE.charts.branch.destroy();
+
+        STATE.charts.branch = new Chart(ctxBranch, {
+          type: 'bar',
+          data: {
+            labels: byBranch.map(function (b) { return b.name.replace('สาขา', ''); }),
+            datasets: [
+              {
+                label: 'รายได้ (บาท)',
+                data: byBranch.map(function (b) { return b.revenue; }),
+                backgroundColor: '#0284c7',
+                borderRadius: 4
+              },
+              {
+                label: 'ต้นทุนรวม (บาท)',
+                data: byBranch.map(function (b) { return b.cost; }),
+                backgroundColor: '#ef4444',
+                borderRadius: 4
+              },
+              {
+                label: 'กำไรสุทธิ (บาท)',
+                data: byBranch.map(function (b) { return b.profit; }),
+                backgroundColor: '#10b981',
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'top', labels: { font: { family: 'Prompt', size: 11 } } }
+            },
+            scales: {
+              y: {
+                ticks: { callback: function (v) { return '฿' + (v >= 1000 ? (v / 1000) + 'k' : v); } }
+              }
+            }
+          }
+        });
+
+        // 2. Vehicle Type Efficiency Chart (Cost per Trip vs Revenue per Trip)
+        const byVehicle = groupByDimension(recs, 'vehicleType').sort(function (a, b) { return b.costPerTrip - a.costPerTrip; });
+        const ctxVeh = document.getElementById('chartVehicle').getContext('2d');
+        if (STATE.charts.vehicle) STATE.charts.vehicle.destroy();
+
+        STATE.charts.vehicle = new Chart(ctxVeh, {
+          type: 'bar',
+          data: {
+            labels: byVehicle.map(function (v) { return v.name; }),
+            datasets: [
+              {
+                label: 'รายได้เฉลี่ย/เที่ยว (บาท)',
+                data: byVehicle.map(function (v) { return Math.round(v.revPerTrip); }),
+                backgroundColor: '#0284c7',
+                borderRadius: 4
+              },
+              {
+                label: 'ต้นทุนเฉลี่ย/เที่ยว (บาท)',
+                data: byVehicle.map(function (v) { return Math.round(v.costPerTrip); }),
+                backgroundColor: '#f59e0b',
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'top', labels: { font: { family: 'Prompt', size: 11 } } }
+            }
+          }
+        });
+
+        // 3. Regional Performance Chart
+        const byRegion = groupByDimension(recs, 'region').sort(function (a, b) { return b.revenue - a.revenue; });
+        const ctxReg = document.getElementById('chartRegion').getContext('2d');
+        if (STATE.charts.region) STATE.charts.region.destroy();
+
+        STATE.charts.region = new Chart(ctxReg, {
+          type: 'bar',
+          data: {
+            labels: byRegion.map(function (r) { return r.name; }),
+            datasets: [
+              {
+                type: 'line',
+                label: 'อัตรากำไร (%)',
+                data: byRegion.map(function (r) { return Number(r.marginPct.toFixed(1)); }),
+                borderColor: '#10b981',
+                backgroundColor: '#d1fae5',
+                borderWidth: 2.5,
+                yAxisID: 'y1'
+              },
+              {
+                type: 'bar',
+                label: 'รายได้รวม (บาท)',
+                data: byRegion.map(function (r) { return r.revenue; }),
+                backgroundColor: '#1e3a8a',
+                borderRadius: 5,
+                yAxisID: 'y'
+              },
+              {
+                type: 'bar',
+                label: 'ต้นทุนรวม (บาท)',
+                data: byRegion.map(function (r) { return r.cost; }),
+                backgroundColor: '#f43f5e',
+                borderRadius: 5,
+                yAxisID: 'y'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'top', labels: { font: { family: 'Prompt', size: 11 } } }
+            },
+            scales: {
+              y: {
+                position: 'left',
+                ticks: { callback: function (v) { return '฿' + (v >= 1000 ? (v / 1000) + 'k' : v); } }
+              },
+              y1: {
+                position: 'right',
+                grid: { drawOnChartArea: false },
+                ticks: { callback: function (v) { return v + '%'; } }
+              }
+            }
+          }
+        });
+      }
+
+      // =========================================================================
+      // 8. FACT_DELIVERY DETAIL TABLE WITH SEARCH & SORT
+      // =========================================================================
+      function renderDetailTable() {
+        const kw = STATE.searchQuery.trim().toLowerCase();
+        let rows = STATE.filteredRecords.filter(function (r) {
+          if (!kw) return true;
+          return (
+            r.tripId.toLowerCase().indexOf(kw) !== -1 ||
+            r.branch.toLowerCase().indexOf(kw) !== -1 ||
+            r.vehicleType.toLowerCase().indexOf(kw) !== -1 ||
+            r.region.toLowerCase().indexOf(kw) !== -1 ||
+            r.date.indexOf(kw) !== -1
+          );
+        });
+
+        const field = STATE.sortField;
+        const dir = STATE.sortAsc ? 1 : -1;
+        rows.sort(function (a, b) {
+          const va = a[field];
+          const vb = b[field];
+          if (typeof va === 'number' && typeof vb === 'number') {
+            return (va - vb) * dir;
+          }
+          return String(va).localeCompare(String(vb), 'th') * dir;
+        });
+
+        const tbody = document.getElementById('detailTableBody');
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="11" class="empty-state">ไม่พบรายการเดินรถที่ตรงกับเงื่อนไข</td></tr>';
+          return;
+        }
+
+        const displayRows = rows.slice(0, 120);
+        tbody.innerHTML = displayRows.map(function (r) {
+          let statusClass = 'good';
+          let statusText = 'กำไรดีเยี่ยม';
+          if (r.profit < 0) {
+            statusClass = 'bad';
+            statusText = 'ขาดทุน (ควรตรวจสอบ)';
+          } else if (r.marginPct < 12) {
+            statusClass = 'warn';
+            statusText = 'กำไรต่ำกว่าเกณฑ์';
+          }
+
+          return '<tr>' +
+            '<td><strong>' + r.tripId + '</strong></td>' +
+            '<td>' + r.date + '</td>' +
+            '<td>' + r.region + '</td>' +
+            '<td>' + r.branch + '</td>' +
+            '<td>' + r.vehicleType + '</td>' +
+            '<td class="num">' + fmtNumber.format(r.distanceKm) + '</td>' +
+            '<td class="num" style="font-weight:600; color:var(--brand-dark);">' + fmtNumber.format(r.revenue) + '</td>' +
+            '<td class="num" style="color:var(--rose-dark);">' + fmtNumber.format(r.totalCost) + '</td>' +
+            '<td class="num" style="font-weight:600; color:' + (r.profit >= 0 ? 'var(--emerald-dark)' : 'var(--rose-dark)') + ';">' + fmtNumber.format(r.profit) + '</td>' +
+            '<td class="num">' + fmtDecimal.format(r.marginPct) + '%</td>' +
+            '<td><span class="status-tag ' + statusClass + '">' + statusText + '</span></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      // =========================================================================
+      // 9. EVENT LISTENERS & INITIALIZATION
+      // =========================================================================
+      document.getElementById('filterDateStart').addEventListener('change', applyFiltersAndUpdateAll);
+      document.getElementById('filterDateEnd').addEventListener('change', applyFiltersAndUpdateAll);
+
+      document.getElementById('btnResetFilters').addEventListener('click', function () {
+        initializeDimensionsAndRender();
+      });
+
+      // Time granularity buttons (Month / Week / Day)
+      document.querySelectorAll('.seg-btn[data-period]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.seg-btn[data-period]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          STATE.periodGranularity = btn.getAttribute('data-period');
+          renderTimeSeriesAndPeriodTable();
+        });
+      });
+
+      // Detail Table Search & Sort
+      document.getElementById('tableSearchInput').addEventListener('input', function (e) {
+        STATE.searchQuery = e.target.value;
+        renderDetailTable();
+      });
+
+      document.querySelectorAll('th[data-sort]').forEach(function (th) {
+        th.addEventListener('click', function () {
+          const f = th.getAttribute('data-sort');
+          if (STATE.sortField === f) {
+            STATE.sortAsc = !STATE.sortAsc;
+          } else {
+            STATE.sortField = f;
+            STATE.sortAsc = false;
+          }
+          renderDetailTable();
+        });
+      });
+
+      // Modal & Reload Controls
+      const modal = document.getElementById('configModal');
+      document.getElementById('btnOpenConfig').addEventListener('click', function () {
+        modal.classList.add('open');
+      });
+      document.getElementById('btnCloseConfig').addEventListener('click', function () {
+        modal.classList.remove('open');
+      });
+      document.getElementById('btnReloadGviz').addEventListener('click', function () {
+        loadFromGoogleSheet();
+      });
+      document.getElementById('btnApplyGviz').addEventListener('click', function () {
+        modal.classList.remove('open');
+        loadFromGoogleSheet();
+      });
+      document.getElementById('btnUseSampleData').addEventListener('click', function () {
+        modal.classList.remove('open');
+        const sampleRows = generateSampleFactDelivery();
+        STATE.rawRecords = sampleRows;
+        STATE.isLiveData = false;
+        setConnectionStatus('sample', 'โหมดข้อมูลตัวอย่าง (Sample Data • ' + fmtNumber.format(sampleRows.length) + ' เที่ยววิ่ง)');
+        updateBanner(false, sampleRows.length, document.getElementById('inputSheetId').value, document.getElementById('inputFactSheet').value);
+        initializeDimensionsAndRender();
+      });
+
+      // Kick off initial /gviz/tq data load
+      loadFromGoogleSheet();
+    })();
+  </script>
+</body>
+</html>
